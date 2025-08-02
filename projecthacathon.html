@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickDesk - Login/Register</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #7b4397, #dc2430);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+      width: 350px;
+      animation: fadeIn 1s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h2 {
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: none;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 20px;
+      background: #00c6ff;
+      color: #000;
+      font-weight: bold;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #0072ff;
+      color: white;
+    }
+    .toggle {
+      text-align: center;
+      margin-top: 15px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="authContainer">
+    <h2 id="formTitle">Login</h2>
+    <form id="authForm">
+      <div id="nameField" style="display: none">
+        <label for="regName">Name</label>
+        <input type="text" id="regName" />
+      </div>
+      <div id="roleField" style="display: none">
+        <label for="role">Select Role</label>
+        <select id="role">
+          <option value="">-- Select Role --</option>
+          <option value="enduser">End User</option>
+          <option value="support">Support Agent</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <label for="regEmail">Email</label>
+      <input type="email" id="regEmail" required />
+
+      <label for="regPassword">Password</label>
+      <input type="password" id="regPassword" required />
+
+      <div id="confirmPasswordField" style="display: none">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" />
+      </div>
+
+      <button type="submit" id="submitBtn">Login</button>
+    </form>
+    <div class="toggle" onclick="toggleForm()">Don't have an account? Register</div>
+  </div>
+
+  <script>
+    let isRegistering = false;
+
+    function toggleForm() {
+      isRegistering = !isRegistering;
+      document.getElementById("formTitle").innerText = isRegistering ? "Register" : "Login";
+      document.getElementById("submitBtn").innerText = isRegistering ? "Register" : "Login";
+      document.getElementById("nameField").style.display = isRegistering ? "block" : "none";
+      document.getElementById("confirmPasswordField").style.display = isRegistering ? "block" : "none";
+      document.getElementById("roleField").style.display = isRegistering ? "block" : "none";
+      document.querySelector(".toggle").innerText = isRegistering ? "Already have an account? Login" : "Don't have an account? Register";
+    }
+
+    document.getElementById("authForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const email = document.getElementById("regEmail").value;
+      const password = document.getElementById("regPassword").value;
+      let users = JSON.parse(localStorage.getItem("users") || "[]");
+
+      if (isRegistering) {
+        const name = document.getElementById("regName").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+        const role = document.getElementById("role").value;
+
+        if (password !== confirmPassword) {
+          alert("Passwords do not match!");
+          return;
+        }
+
+        if (users.find(u => u.email === email)) {
+          alert("Email already registered!");
+          return;
+        }
+
+        users.push({ name, email, password, role });
+        localStorage.setItem("users", JSON.stringify(users));
+        alert("Registered successfully! Please login.");
+        toggleForm();
+      } else {
+        const user = users.find(u => u.email === email && u.password === password);
+        if (!user) {
+          alert("Invalid login credentials");
+        } else {
+          localStorage.setItem("loggedInUser", JSON.stringify(user));
+          alert("Login successful!");
+          window.location.href = "issue.html";
+        }
+      }
+    });
+  </script>
+</body>
+</html>
