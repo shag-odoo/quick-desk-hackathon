@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuickDesk - Support Agent</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #1c92d2, #f2fcfe);
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .issue {
+      background: #fff;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .issue p {
+      margin: 5px 0;
+    }
+
+    .issue button {
+      background: #27ae60;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .resolved {
+      background-color: #e0ffe0;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h2>Support Dashboard</h2>
+  <div id="issuesContainer"></div>
+
+  <script>
+    const issuesContainer = document.getElementById("issuesContainer");
+    let issues = JSON.parse(localStorage.getItem("issues")) || [];
+
+    function renderIssues() {
+      issuesContainer.innerHTML = "";
+
+      issues.forEach((issue, index) => {
+        const div = document.createElement("div");
+        div.className = "issue" + (issue.resolved ? " resolved" : "");
+        div.innerHTML = `
+          <p><strong>Title:</strong> ${issue.title}</p>
+          <p><strong>Description:</strong> ${issue.description}</p>
+          <p><strong>Category:</strong> ${issue.category}</p>
+          <p><strong>Attachment:</strong> ${issue.attachment || "None"}</p>
+          <p><strong>Status:</strong> ${issue.resolved ? "Resolved ✅" : "Pending ❌"}</p>
+          ${!issue.resolved ? `<button onclick="markResolved(${index})">Mark as Resolved</button>` : ""}
+        `;
+        issuesContainer.appendChild(div);
+      });
+    }
+
+    function markResolved(index) {
+      issues[index].resolved = true;
+      localStorage.setItem("issues", JSON.stringify(issues));
+      renderIssues();
+    }
+
+    renderIssues();
+  </script>
+</body>
+</html>
